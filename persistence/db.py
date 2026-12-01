@@ -1,5 +1,6 @@
 import os
 import mysql.connector
+import time
 
 #jodellavitanonhocapitouncazzo
 def get_connection():
