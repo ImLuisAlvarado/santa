@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva Carta – Gestor de Santa</title>
+</head>
+
+<body>
+    <h1>Gestor de Santa</h1>
+    <section>
+        Secciones:
+        <button><a href="/">Dashboard</a></button>
+        <button><a href="/ninos">Niños</a></button>
+        <button><a href="/regalos">Regalos</a></button>
+        <button><a href="/cartas">Cartas</a></button>
+    </section>
+
+    <!-- ── Mensajes flash ── -->
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% if msgs %}
+    {% for category, msg in msgs %}
+    <p style="color: {{ 'green' if category == 'success' else 'red' }};">
+        <strong>{{ msg }}</strong>
+    </p>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <h2>Registrar Nueva Carta</h2>
+
+    <form action="/carta" method="post">
+        <p>
+            <label>Niño:<br>
+                <select name="id_nino" required>
+                    <option value="" disabled selected>— selecciona un niño —</option>
+                    {% for n in ninos %}
+                    <option value="{{ n.id_nino }}">
+                        {{ n.nombre }} ({{ n.puntos_comportamiento }} pts - {{ 'Lista Buena' if n.lista == 'lista_buena' else 'Lista Mala' }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+        </p>
+
+        <p>
+            <label>Estado inicial:<br>
+                <select name="estado_preparacion">
+                    {% for e in estados %}
+                    <option value="{{ e }}" {{ 'selected' if e == 'recibida' }}>{{ e }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        </p>
+
+        <p>
+            <label>Regalo inicial (opcional):<br>
+                <select name="id_regalo">
+                    <option value="">— ninguno —</option>
+                    {% for r in regalos %}
+                    <option value="{{ r.id_regalo }}">
+                        {{ r.nombre }} (req. {{ r.puntos_comportamiento_requeridos }} pts)
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+        </p>
+
+        <p>
+            <label>Cantidad:<br>
+                <input type="number" name="cantidad" value="1" min="1" style="width: 80px;">
+            </label>
+        </p>
+
+        <button type="submit">Guardar carta</button>
+        <a href="/cartas"><button type="button">Cancelar</button></a>
+    </form>
+
+    <br>
+    <a href="/cartas">← Volver a Cartas</a>
+</body>
+
+</html>

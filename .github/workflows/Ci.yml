@@ -29,6 +29,7 @@ jobs:
     needs: [detect]
     if: needs.detect.outputs.is_revert != 'true'
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -51,7 +52,7 @@ jobs:
               echo "App arriba"
               exit 0
             fi
-            sleep 3
+            sleep 2
           done
 
           echo "La app no respondió a tiempo"
@@ -67,7 +68,7 @@ jobs:
 
       - name: Mostrar logs si falla
         if: failure()
-        run: docker compose logs
+        run: docker compose logs web db
 
       - name: Apagar contenedores
         if: always()
