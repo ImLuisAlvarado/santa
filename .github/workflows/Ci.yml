@@ -41,3 +41,19 @@ jobs:
       - name: Apagar contenedores
         if: always()
         run: docker compose down -v
+
+      - name:
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:5000/ > /dev/null; then
+              echo "App arriba"
+              exit 0
+            fi
+            docker compose ps
+            sleep 2
+          done
+
+          echo "La app no respondio a tiempo"
+          docker compose ps
+          docker comopose logs web db
+          exit 1
