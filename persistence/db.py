@@ -1,7 +1,7 @@
 import os
 import mysql.connector
 
-
+#jodellavitanonhocapitouncazzo
 def get_connection():
     config = {
         "host": os.getenv("DB_HOST", "localhost"),
