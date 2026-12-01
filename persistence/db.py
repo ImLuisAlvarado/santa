@@ -20,7 +20,9 @@ def get_connection():
         if ca:
             config["ssl_ca"] = ca
     else:
-        config["ssl_disabled"] = True
+        config["ssl_disabled"] = False
+        config["ssl_verify_cert"] = False
+        config["ssl_verify_identity"] = False
 
     return mysql.connector.connect(**config)
 
