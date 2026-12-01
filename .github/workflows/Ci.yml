@@ -21,14 +21,23 @@ jobs:
 
       - name: Esperar a que la app responda
         run: |
-          for i in $(seq 1 30); do
-            if curl -fs http://localhost:8080/ > /dev/null; then
-              echo "App arriba"; exit 0
+          command -v curl >/dev/null || { echo "curl no está instalado"; exit 1; }
+
+          echo "Mapeo de puertos:"
+          docker compose port web 8080 || true
+
+          for attempt in $(seq 1 30); do
+            echo "Intento $attempt de 30..."
+            if curl -fsS http://localhost:8080/ > /dev/null; then
+              echo "App arriba"
+              exit 0
             fi
             sleep 3
           done
-          echo "La app no respondio a tiempo"
-          docker compose logs
+
+          echo "La app no respondió a tiempo"
+          docker compose ps
+          docker compose logs --tail=200
           exit 1
 
       - name: Mostrar logs si falla
