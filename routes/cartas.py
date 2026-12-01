@@ -93,11 +93,3 @@ def routes_cartas(app):
         flash('Carta eliminada.', 'success')
         return redirect(url_for('lista_cartas'))
 
-    @app.route('/cartas/nueva')
-    def nueva_carta():
-        return render_template(
-            'crear_carta.html',
-            ninos=Nino.get_all(),
-            regalos=Regalo.get_all(),
-            estados=ESTADOS,
-        )
