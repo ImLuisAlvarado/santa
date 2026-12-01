@@ -22,8 +22,14 @@ jobs:
 
       - name: Esperar a que la app responda
         run: |
-          for i in $(seq 1 60); do
-            if curl -fsS http://localhost:5000/ > /dev/null; then
+          command -v curl >/dev/null || { echo "curl no está instalado"; exit 1; }
+
+          echo "Mapeo de puertos:"
+          docker compose port web 8080 || true
+
+          for attempt in $(seq 1 30); do
+            echo "Intento $attempt de 30..."
+            if curl -fsS http://localhost:8080/ > /dev/null; then
               echo "App arriba"
               exit 0
             fi
@@ -32,7 +38,7 @@ jobs:
 
           echo "La app no respondió a tiempo"
           docker compose ps
-          docker compose logs web db
+          docker compose logs --tail=200
           exit 1
 
       - name: Ejecutar pruebas unitarias con pytest
@@ -45,3 +51,18 @@ jobs:
       - name: Apagar contenedores
         if: always()
         run: docker compose down -v
+  
+  deploy:
+    name: Deploy a Fly.io
+    needs: [docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: fly-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

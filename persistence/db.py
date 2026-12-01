@@ -2,27 +2,30 @@ import os
 import mysql.connector
 import time
 
-
+#jodellavitanonhocapitouncazzo
 def get_connection():
+    config = {
+        "host": os.getenv("DB_HOST", "localhost"),
+        "port": int(os.getenv("DB_PORT", 3306)),
+        "user": os.getenv("DB_USER", "root"),
+        "password": os.getenv("DB_PASSWORD", ""),
+        "database": os.getenv("DB_NAME", "Regalos"),
+    }
 
-    last_error = None
-    
-    for attempt in range(30):
-        try:
-            return mysql.connector.connect(
-                host=os.getenv('DB_HOST', 'localhost'),
-                port=int(os.getenv('DB_PORT', 3306)),
-                user=os.getenv('DB_USER', 'root'),
-                password=os.getenv('DB_PASSWORD', ''),
-                database=os.getenv('DB_NAME', 'Regalos'),
-                connection_timeout=5,
-            )
+    if os.getenv("DB_SSL", "false").lower() == "true":
+        config["ssl_disabled"] = False
+        config["ssl_verify_cert"] = True
+        config["ssl_verify_identity"] = True
+        ca = os.getenv("DB_SSL_CA")
 
-        except mysql.connector.Error as error:
-            last_error = error
-            time.sleep(2)
+        if ca:
+            config["ssl_ca"] = ca
+    else:
+        config["ssl_disabled"] = False
+        config["ssl_verify_cert"] = False
+        config["ssl_verify_identity"] = False
 
-    raise last_error    
+    return mysql.connector.connect(**config)
 
 
 def fetch_all(sql, params=None):
