@@ -14,5 +14,9 @@ routes_regalos(app)
 routes_cartas(app)
 routes_duendes(app)
 
+@app.route("/health")
+def health():
+    return "ok"
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)
