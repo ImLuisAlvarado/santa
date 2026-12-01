@@ -10,6 +10,7 @@ jobs:
   docker:
     name: Build y prueba con Docker Compose
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -21,14 +22,17 @@ jobs:
 
       - name: Esperar a que la app responda
         run: |
-          for i in $(seq 1 30); do
-            if curl -fs http://localhost:5000/ > /dev/null; then
-              echo "App arriba"; exit 0
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:5000/ > /dev/null; then
+              echo "App arriba"
+              exit 0
             fi
-            sleep 3
+            sleep 2
           done
-          echo "La app no respondio a tiempo"
-          docker compose logs
+
+          echo "La app no respondió a tiempo"
+          docker compose ps
+          docker compose logs web db
           exit 1
 
       - name: Ejecutar pruebas unitarias con pytest
@@ -36,24 +40,8 @@ jobs:
 
       - name: Mostrar logs si falla
         if: failure()
-        run: docker compose logs
+        run: docker compose logs web db
 
       - name: Apagar contenedores
         if: always()
         run: docker compose down -v
-
-      - name:
-        run: |
-          for i in $(seq 1 60); do
-            if curl -fsS http://localhost:5000/ > /dev/null; then
-              echo "App arriba"
-              exit 0
-            fi
-            docker compose ps
-            sleep 2
-          done
-
-          echo "La app no respondio a tiempo"
-          docker compose ps
-          docker comopose logs web db
-          exit 1
