@@ -32,7 +32,8 @@ def routes_cartas(app):
 
     @app.route('/carta', methods=['POST'])
     def save_carta():
-        carta = Carta(id_nino=request.form['id_nino'])
+        estado = request.form.get('estado_preparacion') or 'recibida'
+        carta = Carta(id_nino=request.form['id_nino'], estado_preparacion=estado)
         carta.save()
         id_regalo = request.form.get('id_regalo')
         if id_regalo:
@@ -82,3 +83,12 @@ def routes_cartas(app):
         Carta.delete(id_carta)
         flash('Carta eliminada.', 'success')
         return redirect(url_for('lista_cartas'))
+
+    @app.route('/cartas/nueva')
+    def nueva_carta():
+        return render_template(
+            'crear_carta.html',
+            ninos=Nino.get_all(),
+            regalos=Regalo.get_all(),
+            estados=ESTADOS,
+        )
