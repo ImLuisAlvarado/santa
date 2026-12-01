@@ -5,6 +5,15 @@ from entities.regalo import Regalo
 
 
 def routes_cartas(app):
+    
+    @app.route('/cartas/nueva')
+    def nueva_carta():
+        return render_template(
+            'crear_carta.html',
+            ninos=Nino.get_all(),
+            regalos=Regalo.get_all(),
+            estados=ESTADOS,
+        )
 
     @app.route('/cartas')
     def lista_cartas():
