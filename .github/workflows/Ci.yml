@@ -22,7 +22,7 @@ jobs:
       - name: Esperar a que la app responda
         run: |
           for i in $(seq 1 30); do
-            if curl -fs http://localhost:5000/ > /dev/null; then
+            if curl -fs http://localhost:8080/ > /dev/null; then
               echo "App arriba"; exit 0
             fi
             sleep 3
