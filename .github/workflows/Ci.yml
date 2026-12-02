@@ -2,14 +2,34 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
-    branches: [main]
+    branches: ['**']
 
 jobs:
+  detect:
+    name: Detectar revert
+    runs-on: ubuntu-latest
+    outputs:
+      is_revert: ${{ steps.check.outputs.is_revert }}
+    steps:
+      - id: check
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+          REF: ${{ github.ref }}
+        run: |
+          if [[ "$REF" == "refs/heads/main" && "$MSG" == Revert* ]]; then
+            echo "is_revert=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is_revert=false" >> "$GITHUB_OUTPUT"
+          fi
+
   docker:
     name: Build y prueba con Docker Compose
+    needs: [detect]
+    if: needs.detect.outputs.is_revert != 'true'
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -21,20 +41,81 @@ jobs:
 
       - name: Esperar a que la app responda
         run: |
-          for i in $(seq 1 30); do
-            if curl -fs http://localhost:5000/ > /dev/null; then
-              echo "App arriba"; exit 0
+          command -v curl >/dev/null || { echo "curl no está instalado"; exit 1; }
+
+          echo "Mapeo de puertos:"
+          docker compose port web 8080 || true
+
+          for attempt in $(seq 1 30); do
+            echo "Intento $attempt de 30..."
+            if curl -fsS http://localhost:8080/ > /dev/null; then
+              echo "App arriba"
+              exit 0
             fi
-            sleep 3
+            sleep 2
           done
-          echo "La app no respondio a tiempo"
-          docker compose logs
+
+          echo "La app no respondió a tiempo"
+          docker compose ps
+          docker compose logs --tail=200
           exit 1
+
+      - name: Verificar endpoint de health
+        run: curl -fsS http://localhost:8080/health
+
+      - name: Ejecutar pruebas unitarias con pytest
+        run: docker compose exec -T -e PYTHONPATH=/app web python -m pytest -v
 
       - name: Mostrar logs si falla
         if: failure()
-        run: docker compose logs
+        run: docker compose logs web db
 
       - name: Apagar contenedores
         if: always()
         run: docker compose down -v
+
+  deploy:
+    name: Deploy a Fly.io
+    needs: [detect, docker]
+    if: >-
+      always() &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      (needs.docker.result == 'success' ||
+       (needs.detect.outputs.is_revert == 'true' && needs.docker.result == 'skipped'))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: fly-deploy
+      cancel-in-progress: false
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      APP_URL: https://gestor-santa.fly.dev/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy (bluegreen)
+        run: flyctl deploy --remote-only --strategy bluegreen
+
+      - name: Prueba de humo en producción
+        id: smoke
+        run: |
+          for i in $(seq 1 15); do
+            if curl -fsS "$APP_URL" > /dev/null; then
+              echo "Producción responde"
+              exit 0
+            fi
+            sleep 4
+          done
+          echo "Producción no responde tras el deploy"
+          exit 1
+
+      - name: Obtener versión anterior para rollback
+        if: failure() && steps.smoke.outcome == 'failure' && needs.detect.outputs.is_revert != 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.before }}
+
+      - name: Redesplegar versión anterior
+        if: failure() && steps.smoke.outcome == 'failure' && needs.detect.outputs.is_revert != 'true'
+        run: flyctl deploy --remote-only --strategy bluegreen

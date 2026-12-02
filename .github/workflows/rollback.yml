@@ -1,0 +1,25 @@
+name: Rollback manual
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Commit SHA, tag o rama a desplegar'
+        required: true
+        type: string
+
+jobs:
+  rollback:
+    name: Desplegar ${{ inputs.ref }} a Fly.io
+    runs-on: ubuntu-latest
+    concurrency:
+      group: fly-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only --strategy bluegreen
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
