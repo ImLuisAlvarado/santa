@@ -6,8 +6,17 @@
     <title>Módulo de Niños</title>
 </head>
 <body>
-    <a href="/">Inicio</a>
-    <h1>Directorio de Niños</h1>
+    <h1>Gestor de Santa</h1>
+     <section>
+        Secciones:
+        <button><a href="/">Dashboard</a></button>
+        <button><a href="/ninos">Niños</a></button>
+        <button><a href="/regalos">Regalos</a></button>
+        <button><a href="/cartas">Cartas</a></button>
+    </section>
+
+    <h2>Directorio de Niños</h2>
+
     <a href="{{ url_for('save_nino') }}">+ Registrar nuevo niño</a>
 
     <br><br>
