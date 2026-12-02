@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Catálogo de Regalos{% endblock %}
+{% block content %}
+    <h2>Catálogo de Regalos</h2>
+    <table border="1">
+        <caption>Regalos disponibles en el taller</caption>
+        <thead>
+            <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Categoría</th>
+                <th scope="col">Descripción</th>
+                <th scope="col">Puntos requeridos</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for regalo in regalos %}
+            <tr>
+                <td>{{ regalo.nombre }}</td>
+                <td>{{ regalo.categoria_juguete }}</td>
+                <td>{{ regalo.descripcion or 'Sin descripción' }}</td>
+                <td>{{ regalo.puntos_comportamiento_requeridos }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4">No hay regalos registrados todavía.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
