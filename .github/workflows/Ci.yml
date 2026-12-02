@@ -64,7 +64,7 @@ jobs:
         run: curl -fsS http://localhost:8080/health
 
       - name: Ejecutar pruebas unitarias con pytest
-        run: docker compose exec -T web pytest -v
+        run: docker compose exec -T -e PYTHONPATH=/app web python -m pytest -v
 
       - name: Mostrar logs si falla
         if: failure()
