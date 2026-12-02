@@ -25,6 +25,7 @@ services:
     container_name: santa_web
     restart: unless-stopped
     environment:
+      PYTHONPATH: /app
       DB_HOST: db
       DB_PORT: 3306
       DB_NAME: ${DB_NAME}

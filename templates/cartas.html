@@ -31,11 +31,16 @@
     <h2>Cartas de los Niños</h2>
 
     <!-- ── Formulario: nueva carta ── -->
-    <h2>Cartas de los Niños</h2>
-
-    <p>
-        <a href="/cartas/nueva"><button type="button">+ Nueva carta</button></a>
-    </p>
+    <h3>Nueva carta</h3>
+    <form action="/carta" method="post">
+        <label>Niño:
+            <select name="id_nino" required>
+                <option value="" disabled selected>— selecciona un niño —</option>
+                {% for n in ninos %}
+                <option value="{{ n.id_nino }}">{{ n.nombre }} ({{ n.puntos_comportamiento }} pts)</option>
+                {% endfor %}
+            </select>
+        </label>
 
         <label>Regalo inicial (opcional):
             <select name="id_regalo">
