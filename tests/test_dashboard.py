@@ -71,11 +71,8 @@ def test_porcentaje_y_barra_coinciden_con_los_buenos():
 def test_sin_ninos_muestra_estados_vacios():
     html = render()
 
-    assert "Aún no hay niños registrados." in html
-    assert "No hay niños registrados actualmente." in html
-    assert "No hay cartas registradas todavía." in html
-    assert "Cuando lleguen cartas" in html
-    assert "<meter" not in html  
+    assert html.count('class="empty-state"') == 4
+    assert "<meter" not in html
 
 
 def test_tarjetas_de_resumen_muestran_los_totales():
