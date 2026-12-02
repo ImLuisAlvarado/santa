@@ -9,8 +9,6 @@
 {% set sin_carta = ninos|rejectattr('nombre', 'in', nombres_con_carta)|list %}
 {% set recientes = (cartas|sort(attribute='fecha_recepcion', reverse=true)|list)[:5] %}
 
-<!-- Vista del dashboard -->
-
 <div class="dashboard">
 
     <header class="dashboard__header">
@@ -138,7 +136,7 @@
         {% elif total_ninos > 0 %}
         <p class="empty-state">Todos los niños tienen carta.</p>
         {% else %}
-        <p class="empty-state">No hay niños registrados actualmente.</p>
+        <p class="empty-state">No hay niños registrados.</p>
         {% endif %}
     </section>
 
