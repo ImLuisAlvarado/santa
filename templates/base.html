@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestor de Santa{% endblock %}</title>
+    <style>
+        /* Paleta navideña provisional sacada de coolors.co */
+        :root {
+            --amaranth: #750D37;   
+            --forest:   #104911;   
+            --porcelain:#F7F9F7;   
+            --copper:   #9B7E46;   
+            --text:     #1f1f1f;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: var(--porcelain);
+            color: var(--text);
+        }
+        h1 {
+            color: var(--amaranth);
+            border-bottom: 3px solid var(--copper);
+            padding-bottom: 8px;
+        }
+        h2, h3 { color: var(--forest); }
+        a { color: var(--amaranth); }
+
+        button {
+            border: none; color: white; padding: 15px 32px;
+            text-align: center; display: inline-block;
+            font-size: 16px; margin: 4px 2px; cursor: pointer;
+            background: var(--forest);
+            border-radius: 4px;
+        }
+        button:hover { background: var(--amaranth); }
+        button a { color: inherit; text-decoration: none; }
+
+        table { border-collapse: collapse; background: #fff; }
+        table, th, td { border-color: var(--copper); }
+        th { background: var(--forest); color: #fff; }
+
+        .flash-success { color: var(--forest); }
+        .flash-error { color: var(--amaranth); }
+
+        #music-toggle {
+            position: fixed; bottom: 16px; right: 16px; z-index: 1000;
+            width: 44px; height: 44px; padding: 0; margin: 0;
+            border-radius: 50%; border: 2px solid var(--copper);
+            background: var(--porcelain); color: #000; font-size: 1.4rem;
+        }
+        #music-toggle:hover { background: #e9ece9; }
+    </style>
+
+    <script type="module"
+      src="https://cdn.jsdelivr.net/npm/@hotwired/turbo@8.0.12/dist/turbo.es2017-esm.min.js"></script>
+
+    <script>
+      let wanted = localStorage.getItem('music') !== 'off';
+
+      function tryPlay(a) {
+        a.play().catch((e) => console.warn('Audio no se pudo reproducir:', e.message));
+      }
+
+      function syncMusic() {
+        const a = document.getElementById('bg-music');
+        const b = document.getElementById('music-toggle');
+        if (!a || !b) return;
+        a.volume = 0.4;
+        if (wanted && a.paused) tryPlay(a);
+        b.textContent = wanted && !a.paused ? '🔊' : '🔇';
+      }
+
+      document.addEventListener('turbo:load', syncMusic);
+
+      document.addEventListener('click', (e) => {
+        const a = document.getElementById('bg-music');
+        if (!a) return;
+        if (e.target.closest('#music-toggle')) {
+          wanted = !wanted;
+          localStorage.setItem('music', wanted ? 'on' : 'off');
+          wanted ? tryPlay(a) : a.pause();
+        } else if (wanted && a.paused) {
+          tryPlay(a);
+        }
+        setTimeout(syncMusic, 150);
+      });
+    </script>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <audio id="bg-music" loop preload="auto" data-turbo-permanent
+           src="{{ url_for('static', filename='audio/santa_ost.mp3') }}"></audio>
+    <button id="music-toggle" type="button" data-turbo-permanent>🔊</button>
+
+    <h1>🎄 Gestor de Santa</h1>
+    <nav>
+        Secciones:
+        <button><a href="/">Dashboard</a></button>
+        <button><a href="/ninos">Niños</a></button>
+        <button><a href="/regalos">Regalos</a></button>
+        <button><a href="/cartas">Cartas</a></button>
+        <button><a href="/duendes">Duendes</a></button>
+    </nav>
+
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for category, msg in msgs %}
+        <p class="{{ 'flash-success' if category == 'success' else 'flash-error' }}"><strong>{{ msg }}</strong></p>
+    {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</body>
+</html>
