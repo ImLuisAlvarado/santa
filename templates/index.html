@@ -9,6 +9,8 @@
 {% set sin_carta = ninos|rejectattr('nombre', 'in', nombres_con_carta)|list %}
 {% set recientes = (cartas|sort(attribute='fecha_recepcion', reverse=true)|list)[:5] %}
 
+<!-- Vista del dashboard -->
+
 <div class="dashboard">
 
     <header class="dashboard__header">
@@ -56,8 +58,8 @@
         <h3 id="behavior-title">Comportamiento</h3>
         {% if total_ninos > 0 %}
         <p class="behavior__summary">
-            <span class="behavior__good">Lista buena: {{ buenos }}</span> ·
-            <span class="behavior__bad">Lista mala: {{ malos }}</span>
+            <span class="behavior__good">Lista buena: {{ malos }}</span> ·
+            <span class="behavior__bad">Lista mala: {{ buenos }}</span>
             ({{ (buenos * 100 / total_ninos)|round|int }}% buenos)
         </p>
         <meter class="behavior__meter" min="0" max="{{ total_ninos }}" value="{{ buenos }}"
@@ -136,7 +138,7 @@
         {% elif total_ninos > 0 %}
         <p class="empty-state">Todos los niños tienen carta.</p>
         {% else %}
-        <p class="empty-state">No hay niños registrados.</p>
+        <p class="empty-state">No hay niños registrados actualmente.</p>
         {% endif %}
     </section>
 
