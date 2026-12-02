@@ -167,3 +167,15 @@ def test_post_eliminar_carta(mock_delete, client):
     response = client.post("/carta/1/eliminar")
     assert response.status_code == 302
     mock_delete.assert_called_once_with(1)
+
+@patch("routes.cartas.Regalo.get_all", return_value=[])
+@patch("routes.cartas.Nino.get_all", return_value=[])
+def test_get_crear_carta(mock_ninos, mock_regalos, client):
+    response = client.get("/cartas/nueva")
+    assert response.status_code == 200
+
+
+@patch("routes.cartas.Carta.get_by_id", return_value=None)
+def test_get_detalle_carta_inexistente_redirige(mock_get_by_id, client):
+    response = client.get("/cartas/999")
+    assert response.status_code == 302
