@@ -7,12 +7,33 @@ def routes_regalos(app):
         regalos = Regalo.get_all()
         return render_template('regalos.html', regalos=regalos)
 
+    @app.route('/regalos/nuevo', methods=['GET'])
+    def new_regalo():
+        return render_template('regalo_form.html', regalo={}, error=None)
+
+    def persist_regalo():
+        form_data = {
+            'nombre': request.form.get('nombre', ''),
+            'descripcion': request.form.get('descripcion', ''),
+            'categoria_juguete': request.form.get('categoria_juguete', ''),
+            'puntos_comportamiento_requeridos': request.form.get(
+                'puntos_comportamiento_requeridos', '0'
+            ),
+        }
+        try:
+            regalo = Regalo(**form_data)
+        except ValueError as error:
+            return render_template(
+                'regalo_form.html', regalo=form_data, error=str(error)
+            ), 400
+
+        regalo.save()
+        return redirect('/regalos')
+
+    @app.route('/regalos/nuevo', methods=['POST'])
+    def create_regalo():
+        return persist_regalo()
+
     @app.route('/regalo', methods=['POST'])
     def save_regalo():
-        regalo = Regalo(nombre=request.form['nombre'],
-                        descripcion=request.form.get('descripcion', ''),
-                        categoria_juguete=request.form['categoria_juguete'],
-                        puntos_comportamiento_requeridos=request.form.get(
-                            'puntos_comportamiento_requeridos', 0))
-        regalo.save()
-        return redirect('/')
+        return persist_regalo()
