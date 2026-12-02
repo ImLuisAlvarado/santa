@@ -1,15 +1,31 @@
 import os
 import mysql.connector
+import time
 
-
+#jodellavitanonhocapitouncazzo
 def get_connection():
-    return mysql.connector.connect(
-        host=os.getenv('DB_HOST', 'localhost'),
-        port=int(os.getenv('DB_PORT', 3306)),
-        user=os.getenv('DB_USER', 'root'),
-        password=os.getenv('DB_PASSWORD', ''),
-        database=os.getenv('DB_NAME', 'Regalos'),
-    )
+    config = {
+        "host": os.getenv("DB_HOST", "localhost"),
+        "port": int(os.getenv("DB_PORT", 3306)),
+        "user": os.getenv("DB_USER", "root"),
+        "password": os.getenv("DB_PASSWORD", ""),
+        "database": os.getenv("DB_NAME", "Regalos"),
+    }
+
+    if os.getenv("DB_SSL", "false").lower() == "true":
+        config["ssl_disabled"] = False
+        config["ssl_verify_cert"] = True
+        config["ssl_verify_identity"] = True
+        ca = os.getenv("DB_SSL_CA")
+
+        if ca:
+            config["ssl_ca"] = ca
+    else:
+        config["ssl_disabled"] = False
+        config["ssl_verify_cert"] = False
+        config["ssl_verify_identity"] = False
+
+    return mysql.connector.connect(**config)
 
 
 def fetch_all(sql, params=None):
