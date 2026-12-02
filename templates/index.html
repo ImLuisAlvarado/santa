@@ -1,14 +1,144 @@
 {% extends "base.html" %}
+{% block title %}Dashboard – Gestor de Santa{% endblock %}
 
 {% block content %}
-    <h2>Dashboard</h2>
+{% set total_ninos = ninos|length %}
+{% set buenos = ninos|selectattr('lista', 'equalto', 'lista_buena')|list|length %}
+{% set malos = ninos|selectattr('lista', 'equalto', 'lista_mala')|list|length %}
+{% set nombres_con_carta = cartas|map(attribute='nino')|list %}
+{% set sin_carta = ninos|rejectattr('nombre', 'in', nombres_con_carta)|list %}
+{% set recientes = (cartas|sort(attribute='fecha_recepcion', reverse=true)|list)[:5] %}
 
-    <p>Niños registrados: {{ ninos|length }}</p>
-    <p>Cartas recibidas: {{ cartas|length }}</p>
-    <p>Cantidad de regalos: {{ regalos|length }}</p>
+<div class="dashboard">
 
-    <p>Niños buenos: {{ ninos | selectattr('lista', 'equalto', 'lista_buena') | list | length }}</p>
-    <p>Niños malos: {{ ninos | selectattr('lista', 'equalto', 'lista_mala') | list | length }}</p>
+    <header class="dashboard__header">
+        <h2>Dashboard</h2>
+        <p>Resumen del taller de Santa.</p>
+    </header>
 
-    <p>Duendes: {{ duendes|length }}</p>
+    <!-- Acciones rápidas -->
+    <nav class="quick-actions" aria-label="Acciones rápidas">
+        <a class="quick-actions__link" href="{{ url_for('save_nino') }}">+ Registrar niño</a>
+        <a class="quick-actions__link" href="/cartas">+ Nueva carta</a>
+        <a class="quick-actions__link" href="/regalos">Ver regalos</a>
+        <a class="quick-actions__link" href="/duendes">Ver duendes</a>
+    </nav>
+
+    <!-- Resumen numérico, estaría bien manejarlo con tarjetas -->
+    <section class="stats" aria-labelledby="stats-title">
+        <h3 id="stats-title">Resumen</h3>
+        <div class="stats__grid">
+            <article class="stat-card" data-stat="ninos">
+                <h4 class="stat-card__label">Niños registrados</h4>
+                <p class="stat-card__value">{{ total_ninos }}</p>
+                <a class="stat-card__link" href="/ninos">Ver niños</a>
+            </article>
+            <article class="stat-card" data-stat="cartas">
+                <h4 class="stat-card__label">Cartas recibidas</h4>
+                <p class="stat-card__value">{{ cartas|length }}</p>
+                <a class="stat-card__link" href="/cartas">Ver cartas</a>
+            </article>
+            <article class="stat-card" data-stat="regalos">
+                <h4 class="stat-card__label">Regalos en catálogo</h4>
+                <p class="stat-card__value">{{ regalos|length }}</p>
+                <a class="stat-card__link" href="/regalos">Ver regalos</a>
+            </article>
+            <article class="stat-card" data-stat="duendes">
+                <h4 class="stat-card__label">Duendes</h4>
+                <p class="stat-card__value">{{ duendes|length }}</p>
+                <a class="stat-card__link" href="/duendes">Ver duendes</a>
+            </article>
+        </div>
+    </section>
+
+    <!-- Lista buena vs. mala -->
+    <section class="behavior" aria-labelledby="behavior-title">
+        <h3 id="behavior-title">Comportamiento</h3>
+        {% if total_ninos > 0 %}
+        <p class="behavior__summary">
+            <span class="behavior__good">Lista buena: {{ buenos }}</span> ·
+            <span class="behavior__bad">Lista mala: {{ malos }}</span>
+            ({{ (buenos * 100 / total_ninos)|round|int }}% buenos)
+        </p>
+        <meter class="behavior__meter" min="0" max="{{ total_ninos }}" value="{{ buenos }}"
+               aria-label="Niños en la lista buena">{{ buenos }} de {{ total_ninos }}</meter>
+        {% else %}
+        <p class="empty-state">Aún no hay niños registrados.</p>
+        {% endif %}
+    </section>
+
+    <!-- Cartas por estado -->
+    <section class="pipeline" aria-labelledby="pipeline-title">
+        <h3 id="pipeline-title">Cartas por estado</h3>
+        {% if cartas %}
+        <ul class="pipeline__list">
+            {% for estado, grupo in cartas|groupby('estado_preparacion') %}
+            <li class="pipeline__item" data-estado="{{ estado }}">
+                <span class="pipeline__name">{{ estado }}</span>
+                <span class="pipeline__count">{{ grupo|length }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="empty-state">No hay cartas registradas todavía.</p>
+        {% endif %}
+    </section>
+
+    <!-- Las cartas más recientes -->
+    <section class="recent" aria-labelledby="recent-title">
+        <h3 id="recent-title">Últimas cartas recibidas</h3>
+        {% if recientes %}
+        <table class="recent__table">
+            <caption class="visually-hidden">Las 5 cartas más recientes</caption>
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Niño</th>
+                    <th scope="col">País</th>
+                    <th scope="col">Lista</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Regalos</th>
+                    <th scope="col"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in recientes %}
+                <tr>
+                    <td>{{ c.id_carta }}</td>
+                    <td>{{ c.nino }}</td>
+                    <td>{{ c.pais }}</td>
+                    <td>{{ 'Buena' if c.lista == 'lista_buena' else 'Mala' }}</td>
+                    <td>{{ c.estado_preparacion }}</td>
+                    <td>{{ c.total_regalos }}</td>
+                    <td><a href="/cartas/{{ c.id_carta }}">Ver detalle</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-state">Cuando lleguen cartas, las últimas aparecerán aquí.</p>
+        {% endif %}
+    </section>
+
+    <!-- Pendientes de atención -->
+    <section class="attention" aria-labelledby="attention-title">
+        <h3 id="attention-title">Niños sin carta</h3>
+        {% if sin_carta %}
+        <p>{{ sin_carta|length }} de {{ total_ninos }} aún no tienen carta.</p>
+        <ul class="attention__list">
+            {% for n in sin_carta[:5] %}
+            <li>{{ n.nombre }} ({{ n.pais }})</li>
+            {% endfor %}
+        </ul>
+        {% if sin_carta|length > 5 %}
+        <p class="attention__more">y {{ sin_carta|length - 5 }} más…</p>
+        {% endif %}
+        {% elif total_ninos > 0 %}
+        <p class="empty-state">Todos los niños tienen carta.</p>
+        {% else %}
+        <p class="empty-state">No hay niños registrados.</p>
+        {% endif %}
+    </section>
+
+</div>
 {% endblock %}
