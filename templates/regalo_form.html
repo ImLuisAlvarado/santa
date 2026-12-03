@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Registrar Regalo{% endblock %}
+{% block title %}{{ 'Editar Regalo' if regalo and regalo.id_regalo else 'Registrar Regalo' }}{% endblock %}
 {% block content %}
     <p><a href="{{ url_for('list_regalos') }}">Volver al catálogo</a></p>
-    <h2>Registrar nuevo regalo</h2>
+    <h2>{{ 'Editar regalo' if regalo and regalo.id_regalo else 'Registrar nuevo regalo' }}</h2>
 
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
 
-    <form method="POST" action="{{ url_for('create_regalo') }}">
+    <form method="POST"
+        action="{{ url_for('edit_regalo', id_regalo=regalo.id_regalo) if regalo and regalo.id_regalo else url_for('create_regalo') }}">
         <div>
             <label for="nombre">Nombre:</label><br>
             <input type="text" id="nombre" name="nombre" maxlength="100" required
@@ -28,7 +29,7 @@
                 name="puntos_comportamiento_requeridos" min="0" step="1" required
                 value="{{ regalo.puntos_comportamiento_requeridos if regalo else 0 }}">
         </div>
-        <button type="submit">Guardar regalo</button>
+        <button type="submit">{{ 'Guardar cambios' if regalo and regalo.id_regalo else 'Guardar regalo' }}</button>
         <a href="{{ url_for('list_regalos') }}">Cancelar</a>
     </form>
 {% endblock %}
