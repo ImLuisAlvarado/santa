@@ -1,0 +1,325 @@
+/* Gestor de Santa — diseño profesional
+   Va en: static/dashboard.css
+   Se conecta desde templates/base.html con:
+   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+   Paleta de base.html, en tonos más sobrios para que se vea profesional:
+   vino #750D37, verde #104911, crema #F7F9F7, cobre #9B7E46.
+*/
+
+:root {
+    --amaranth: #750D37;
+    --amaranth-oscuro: #5a0a2b;
+    --forest:   #104911;
+    --forest-oscuro: #0b360c;
+    --porcelain:#F7F9F7;
+    --copper:   #9B7E46;
+    --copper-claro: #e8ddc8;
+    --text:     #1f2937;
+    --text-suave: #6b7280;
+    --blanco: #ffffff;
+    --borde: #e5e7eb;
+    --sombra: 0 1px 3px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.05);
+    --radio: 12px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    margin: 0;
+    background: #f3f4f6;
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+}
+
+h1, h2, h3, h4 { line-height: 1.25; font-weight: 700; }
+h1 { color: var(--amaranth); font-size: 28px; }
+h2 { color: var(--text); font-size: 24px; margin: 0 0 8px; }
+h3 { color: var(--forest); font-size: 18px; margin: 24px 0 12px; }
+a { color: var(--amaranth); text-decoration: none; }
+a:hover { text-decoration: underline; color: var(--amaranth-oscuro); }
+
+/* Barra superior */
+header {
+    background: var(--forest);
+    color: #fff;
+    padding: 0;
+}
+header h1 {
+    color: #fff;
+    border: none;
+    padding: 20px 32px 0;
+    margin: 0;
+    font-size: 26px;
+}
+header p, .dashboard__header p { color: var(--text-suave); }
+
+/* Navegación */
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+    padding: 16px 32px;
+    background: var(--forest);
+}
+nav button {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,.25);
+    color: #fff;
+    padding: 8px 16px;
+    margin: 0;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+}
+nav button:hover { background: rgba(255,255,255,.15); }
+nav button a { color: #fff; text-decoration: none; }
+
+/* Contenedor principal */
+.container, .dashboard {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 24px 32px 48px;
+}
+.container > h2:first-child { margin-top: 8px; }
+
+/* Botones */
+button {
+    border: none; color: #fff; padding: 10px 20px;
+    font-size: 14px; font-weight: 600; margin: 4px 2px; cursor: pointer;
+    background: var(--forest);
+    border-radius: 8px;
+    transition: background .15s ease;
+}
+button:hover { background: var(--forest-oscuro); }
+button a { color: inherit; text-decoration: none; }
+button[type="submit"] { background: var(--amaranth); }
+button[type="submit"]:hover { background: var(--amaranth-oscuro); }
+
+/* Tablas */
+table {
+    border-collapse: collapse;
+    background: var(--blanco);
+    width: 100%;
+    margin: 12px 0;
+    border-radius: var(--radio);
+    overflow: hidden;
+    box-shadow: var(--sombra);
+    font-size: 14px;
+}
+table, th, td { border: none; }
+th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--borde); }
+th {
+    background: #f9fafb;
+    color: var(--text);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #f9fafb; }
+caption { caption-side: top; text-align: left; color: var(--text-suave); padding: 8px 0; font-size: 13px; }
+table form { display: inline; margin: 0; }
+
+/* Formularios */
+form {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    padding: 20px;
+    margin: 16px 0;
+    box-shadow: var(--sombra);
+}
+table form, .quick-actions form { background: transparent; border: none; padding: 0; margin: 0; box-shadow: none; }
+label { display: block; margin-bottom: 16px; font-weight: 600; font-size: 14px; }
+input, select, textarea {
+    width: 100%;
+    max-width: 480px;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 15px;
+    margin-top: 6px;
+    background: var(--blanco);
+    color: var(--text);
+}
+input:focus, select:focus, textarea:focus {
+    outline: 2px solid var(--copper);
+    border-color: var(--copper);
+}
+input[type="number"] { max-width: 140px; }
+textarea { resize: vertical; }
+
+/* Mensajes flash */
+.flash-success, .flash-error {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin: 16px 32px;
+    font-size: 14px;
+}
+.flash-success { color: #065f46; background: #d1fae5; border: 1px solid #a7f3d0; }
+.flash-error { color: #991b1b; background: #fee2e2; border: 1px solid #fecaca; }
+p[role="alert"] { color: #991b1b; background: #fee2e2; padding: 12px; border-radius: 8px; }
+
+/* Botón de música */
+#music-toggle {
+    position: fixed; bottom: 16px; right: 16px; z-index: 1000;
+    width: 44px; height: 44px; padding: 0; margin: 0;
+    border-radius: 50%; border: 1px solid var(--borde);
+    background: var(--blanco); color: #000; font-size: 1.3rem;
+    box-shadow: var(--sombra);
+}
+#music-toggle:hover { background: #f3f4f6; }
+
+/* --- Dashboard --- */
+.dashboard__header { margin-bottom: 8px; }
+.dashboard__header p { margin-top: 4px; }
+
+.quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    margin: 20px 0;
+    background: transparent;
+}
+.quick-actions__link {
+    background: var(--amaranth);
+    color: #fff;
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    box-shadow: var(--sombra);
+}
+.quick-actions__link:hover { background: var(--amaranth-oscuro); color: #fff; text-decoration: none; }
+
+.stats__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+.stat-card {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-top: 4px solid var(--amaranth);
+    border-radius: var(--radio);
+    padding: 20px;
+    margin: 0;
+    box-shadow: var(--sombra);
+}
+.stat-card[data-stat="cartas"], .stat-card[data-stat="duendes"] { border-top-color: var(--forest); }
+.stat-card[data-stat="regalos"] { border-top-color: var(--copper); }
+.stat-card__label { margin: 0; color: var(--text-suave); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+.stat-card__value { font-size: 36px; font-weight: 800; margin: 8px 0; color: var(--text); }
+.stat-card__link { font-weight: 600; font-size: 14px; }
+
+.behavior, .pipeline, .recent, .attention {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    padding: 20px;
+    margin: 20px 0;
+    box-shadow: var(--sombra);
+}
+.behavior h3, .pipeline h3, .recent h3, .attention h3 { margin-top: 0; }
+.behavior__summary { font-weight: 600; }
+.behavior__good { color: var(--forest); }
+.behavior__bad { color: var(--amaranth); }
+.behavior__meter { width: 100%; height: 12px; }
+
+.pipeline__list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.pipeline__item {
+    background: #f9fafb;
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    padding: 8px 16px;
+    display: flex;
+    gap: 8px;
+    font-size: 14px;
+}
+.pipeline__count { font-weight: 800; color: var(--amaranth); }
+.recent__table { box-shadow: none; border: 1px solid var(--borde); }
+.attention__list { padding-left: 20px; }
+.attention__more { color: var(--text-suave); }
+
+.empty-state {
+    color: var(--text-suave);
+    background: #f9fafb;
+    border: 1px dashed #d1d5db;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+/* --- Movimiento / animaciones --- */
+@keyframes aparecer {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes caer-nieve {
+    0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+    10% { opacity: .9; }
+    100% { transform: translateY(105vh) rotate(360deg); opacity: .2; }
+}
+@keyframes flotar {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+
+.container, .dashboard { animation: aparecer .5s ease both; }
+.stat-card, .behavior, .pipeline, .recent, .attention, form {
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.stat-card:hover, .behavior:hover, .pipeline:hover, .recent:hover, .attention:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0,0,0,.12);
+}
+button, .quick-actions__link { transition: transform .15s ease, background .15s ease; }
+button:hover, .quick-actions__link:hover { transform: translateY(-2px); }
+button:active, .quick-actions__link:active { transform: translateY(0) scale(.98); }
+header h1 { animation: flotar 3s ease-in-out infinite; }
+tbody tr { transition: background .15s ease; }
+
+/* Nieve cayendo */
+.nieve { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+.nieve span {
+    position: absolute;
+    top: -10vh;
+    color: #fff;
+    text-shadow: 0 0 4px rgba(0,0,0,.2);
+    animation: caer-nieve linear infinite;
+    opacity: 0;
+}
+.nieve span:nth-child(1) { left: 5%;  font-size: 18px; animation-duration: 9s;  animation-delay: 0s; }
+.nieve span:nth-child(2) { left: 15%; font-size: 26px; animation-duration: 12s; animation-delay: 2s; }
+.nieve span:nth-child(3) { left: 30%; font-size: 16px; animation-duration: 10s; animation-delay: 4s; }
+.nieve span:nth-child(4) { left: 45%; font-size: 24px; animation-duration: 13s; animation-delay: 1s; }
+.nieve span:nth-child(5) { left: 60%; font-size: 18px; animation-duration: 11s; animation-delay: 3s; }
+.nieve span:nth-child(6) { left: 75%; font-size: 28px; animation-duration: 14s; animation-delay: 0s; }
+.nieve span:nth-child(7) { left: 88%; font-size: 16px; animation-duration: 9s;  animation-delay: 5s; }
+.nieve span:nth-child(8) { left: 95%; font-size: 22px; animation-duration: 12s; animation-delay: 2s; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .nieve { display: none; }
+}
+
+@media (max-width: 600px) {
+    header h1 { font-size: 22px; padding: 16px 16px 0; }
+    nav { padding: 12px 16px; }
+    .container, .dashboard { padding: 16px 16px 32px; }
+    button { padding: 10px 16px; }
+    table { font-size: 13px; }
+    .stat-card__value { font-size: 28px; }
+}
