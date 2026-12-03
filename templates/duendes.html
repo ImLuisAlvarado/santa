@@ -23,7 +23,7 @@
     <table border="1" cellpadding="6" cellspacing="0">
         <thead>
             <tr>
-                <th>#</th><th>Nombre</th><th>Especialidad</th><th>Carta asignada</th>
+                <th>#</th><th>Nombre</th><th>Especialidad</th><th>Carta asignada</th><th>Asignar carta</th>
             </tr>
         </thead>
         <tbody>
@@ -39,6 +39,21 @@
                     {% else %}
                     Libre
                     {% endif %}
+                </td>
+                <td>
+                    <form action="/duende/{{ d.id_duende }}/asignar" method="post"
+                        style="display:inline;">
+                        <select name="id_carta">
+                            <option value="">— Liberar —</option>
+                            {% for c in cartas %}
+                            <option value="{{ c.id_carta }}"
+                                {{ 'selected' if c.id_carta == d.id_carta_asignada }}>
+                                #{{ c.id_carta }} · {{ c.nino }} ({{ c.estado_preparacion }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit">Guardar</button>
+                    </form>
                 </td>
             </tr>
             {% endfor %}
