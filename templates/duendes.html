@@ -23,7 +23,7 @@
     <table border="1" cellpadding="6" cellspacing="0">
         <thead>
             <tr>
-                <th>#</th><th>Nombre</th><th>Especialidad</th><th>Carta asignada</th>
+                <th>#</th><th>Nombre</th><th>Especialidad</th><th>Carta asignada</th><th>Asignar carta</th>
             </tr>
         </thead>
         <tbody>
@@ -40,11 +40,6 @@
                     Libre
                     {% endif %}
                 </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p>No hay duendes registrados aún.</p>
-    {% endif %}
-{% endblock %}
+                <td>
+                    <form action="/duende/{{ d.id_duende }}/asignar" method="post"
+                        style="display:inline;">
