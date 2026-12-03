@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Duendes – Gestor de Santa{% endblock %}
+{% block content %}
+    <h2>Duendes del Taller</h2>
+
+    <h3>Registrar duende</h3>
+    <form action="/duende" method="post">
+        <label>Nombre:
+            <input type="text" name="nombre" required>
+        </label>
+        <label>Especialidad:
+            <select name="especialidad" required>
+                {% for e in especialidades %}
+                <option value="{{ e }}">{{ e }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit">Guardar duende</button>
+    </form>
+
+    <h3>Equipo</h3>
+    {% if duendes %}
+    <table border="1" cellpadding="6" cellspacing="0">
+        <thead>
+            <tr>
+                <th>#</th><th>Nombre</th><th>Especialidad</th><th>Carta asignada</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in duendes %}
+            <tr>
+                <td>{{ d.id_duende }}</td>
+                <td>{{ d.nombre }}</td>
+                <td>{{ d.especialidad }}</td>
+                <td>
+                    {% if d.id_carta_asignada %}
+                    <a href="/cartas/{{ d.id_carta_asignada }}">#{{ d.id_carta_asignada }}</a>
+                    ({{ d.nino_asignado }})
+                    {% else %}
+                    Libre
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No hay duendes registrados aún.</p>
+    {% endif %}
+{% endblock %}
