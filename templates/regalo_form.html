@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "bases.html" %}
 {% block title %}{{ 'Editar Regalo' if regalo and regalo.id_regalo else 'Registrar Regalo' }}{% endblock %}
 {% block content %}
     <p><a href="{{ url_for('list_regalos') }}">Volver al catálogo</a></p>
