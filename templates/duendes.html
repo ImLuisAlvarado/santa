@@ -43,3 +43,23 @@
                 <td>
                     <form action="/duende/{{ d.id_duende }}/asignar" method="post"
                         style="display:inline;">
+                        <select name="id_carta">
+                            <option value="">— Liberar —</option>
+                            {% for c in cartas %}
+                            <option value="{{ c.id_carta }}"
+                                {{ 'selected' if c.id_carta == d.id_carta_asignada }}>
+                                #{{ c.id_carta }} · {{ c.nino }} ({{ c.estado_preparacion }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit">Guardar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No hay duendes registrados aún.</p>
+    {% endif %}
+{% endblock %}
