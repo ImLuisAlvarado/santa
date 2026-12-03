@@ -1,6 +1,19 @@
+import os
 from unittest.mock import patch
 import pytest
+from flask import Flask
 from entities.duende import Duende, ESPECIALIDADES
+from routes.duendes import routes_duendes
+
+
+@pytest.fixture
+def client():
+    app = Flask(__name__, template_folder=os.path.abspath("templates"))
+    app.secret_key = "test_secret_key"
+    app.config["TESTING"] = True
+    routes_duendes(app)
+    with app.test_client() as test_client:
+        yield test_client
 
 
 def test_crear_duende_valido():
@@ -164,3 +177,70 @@ def test_eliminar_duende_inexistente(mock_fetch_one, mock_execute):
     with pytest.raises(ValueError, match="Duende inexistente"):
         Duende.eliminar(99)
     mock_execute.assert_not_called()
+
+
+@patch("routes.duendes.Duende.cartas_pendientes", return_value=[])
+@patch("routes.duendes.Duende.get_all", return_value=[])
+def test_get_lista_duendes_vacia(mock_all, mock_cartas, client):
+    response = client.get("/duendes")
+    assert response.status_code == 200
+    assert "No hay duendes registrados aún.".encode() in response.data
+
+
+@patch("routes.duendes.Duende.cartas_pendientes", return_value=[
+    {"id_carta": 1, "nino": "Manuel", "estado_preparacion": "recibida"}
+])
+@patch("routes.duendes.Duende.get_all", return_value=[
+    {"id_duende": 1, "nombre": "Pipo", "especialidad": "carpintero",
+     "id_carta_asignada": None, "nino_asignado": None}
+])
+def test_get_lista_duendes_muestra_datos(mock_all, mock_cartas, client):
+    response = client.get("/duendes")
+    assert response.status_code == 200
+    assert b"Pipo" in response.data
+    assert b"Libre" in response.data
+    assert b"/duende/1/asignar" in response.data
+    assert b"Manuel" in response.data
+
+
+@patch("routes.duendes.Duende.save", autospec=True)
+def test_post_crear_duende_redirige(mock_save, client):
+    response = client.post(
+        "/duende", data={"nombre": "Tito", "especialidad": "carpintero"}
+    )
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/duendes"
+    mock_save.assert_called_once()
+
+
+@pytest.mark.parametrize("data", [
+    {"nombre": "Tito", "especialidad": "cocinero"},
+    {"nombre": "", "especialidad": "carpintero"},
+])
+@patch("routes.duendes.Duende.save")
+def test_post_crear_duende_datos_invalidos(mock_save, client, data):
+    response = client.post("/duende", data=data)
+    assert response.status_code == 400
+    mock_save.assert_not_called()
+
+
+@patch("routes.duendes.Duende.asignar")
+def test_post_asignar_carta(mock_asignar, client):
+    response = client.post("/duende/1/asignar", data={"id_carta": "3"})
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/duendes"
+    mock_asignar.assert_called_once_with(1, "3")
+
+
+@patch("routes.duendes.Duende.asignar")
+def test_post_asignar_vacio_libera(mock_asignar, client):
+    response = client.post("/duende/1/asignar", data={"id_carta": ""})
+    assert response.status_code == 302
+    mock_asignar.assert_called_once_with(1, "")
+
+
+@patch("routes.duendes.Duende.asignar", side_effect=ValueError("Carta inexistente"))
+def test_post_asignar_carta_inexistente(mock_asignar, client):
+    response = client.post("/duende/1/asignar", data={"id_carta": "99"})
+    assert response.status_code == 400
+    assert b"Carta inexistente" in response.data
