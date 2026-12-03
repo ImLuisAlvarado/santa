@@ -11,6 +11,7 @@
                 <th scope="col">Categoría</th>
                 <th scope="col">Descripción</th>
                 <th scope="col">Puntos requeridos</th>
+                <th scope="col">Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -20,10 +21,15 @@
                 <td>{{ regalo.categoria_juguete }}</td>
                 <td>{{ regalo.descripcion or 'Sin descripción' }}</td>
                 <td>{{ regalo.puntos_comportamiento_requeridos }}</td>
+                <td>
+                    <a href="{{ url_for('edit_regalo', id_regalo=regalo.id_regalo) }}">
+                        Editar
+                    </a>
+                </td>
             </tr>
             {% else %}
             <tr>
-                <td colspan="4">No hay regalos registrados todavía.</td>
+                <td colspan="5">No hay regalos registrados todavía.</td>
             </tr>
             {% endfor %}
         </tbody>

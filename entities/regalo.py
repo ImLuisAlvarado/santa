@@ -38,6 +38,22 @@ class Regalo:
         )
         return self.id_regalo
 
+    def update(self):
+        if self.id_regalo is None:
+            raise ValueError("El id_regalo es obligatorio para actualizar un regalo.")
+        execute(
+            "UPDATE regalos SET nombre = %s, descripcion = %s, "
+            "categoria_juguete = %s, puntos_comportamiento_requeridos = %s "
+            "WHERE id_regalo = %s",
+            (
+                self.nombre,
+                self.descripcion,
+                self.categoria_juguete,
+                self.puntos_comportamiento_requeridos,
+                self.id_regalo,
+            ),
+        )
+
     @staticmethod
     def get_all():
         return fetch_all("SELECT * FROM regalos ORDER BY nombre")

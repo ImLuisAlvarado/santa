@@ -4,6 +4,7 @@ from unittest.mock import patch
 import pytest
 from flask import Flask
 
+from entities.regalo import Regalo
 from routes.regalos import routes_regalos
 
 
@@ -117,3 +118,130 @@ def test_post_crear_regalo_rechaza_datos_invalidos(mock_save, client, data):
     assert response.status_code == 400
     assert b'role="alert"' in response.data
     mock_save.assert_not_called()
+
+
+@patch(
+    "routes.regalos.Regalo.get_by_id",
+    return_value={
+        "id_regalo": 7,
+        "nombre": "Robot armable",
+        "descripcion": "Kit original",
+        "categoria_juguete": "electrónica",
+        "puntos_comportamiento_requeridos": 50,
+    },
+)
+def test_get_editar_regalo_precarga_datos(mock_get_by_id, client):
+    response = client.get("/regalos/7/editar")
+
+    assert response.status_code == 200
+    assert b'value="Robot armable"' in response.data
+    assert b'value="electr\xc3\xb3nica"' in response.data
+    assert b"Kit original" in response.data
+    assert b'action="/regalos/7/editar"' in response.data
+    mock_get_by_id.assert_called_once_with(7)
+
+
+@patch("routes.regalos.Regalo.update", autospec=True)
+@patch(
+    "routes.regalos.Regalo.get_by_id",
+    return_value={
+        "id_regalo": 7,
+        "nombre": "Robot armable",
+        "descripcion": "Kit original",
+        "categoria_juguete": "electrónica",
+        "puntos_comportamiento_requeridos": 50,
+    },
+)
+def test_post_editar_regalo_actualiza_y_redirige(mock_get_by_id, mock_update, client):
+    response = client.post(
+        "/regalos/7/editar",
+        data={
+            "nombre": "Robot avanzado",
+            "descripcion": "Kit actualizado",
+            "categoria_juguete": "electrónica",
+            "puntos_comportamiento_requeridos": "65",
+        },
+    )
+
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/regalos"
+    mock_get_by_id.assert_called_once_with(7)
+    mock_update.assert_called_once()
+    regalo = mock_update.call_args.args[0]
+    assert regalo.id_regalo == 7
+    assert regalo.nombre == "Robot avanzado"
+    assert regalo.descripcion == "Kit actualizado"
+    assert regalo.puntos_comportamiento_requeridos == 65
+
+
+@patch("routes.regalos.Regalo.get_by_id", return_value=None)
+def test_editar_regalo_inexistente_responde_404(mock_get_by_id, client):
+    response = client.get("/regalos/99/editar")
+
+    assert response.status_code == 404
+    mock_get_by_id.assert_called_once_with(99)
+
+
+@patch("routes.regalos.Regalo.update")
+@patch(
+    "routes.regalos.Regalo.get_by_id",
+    return_value={
+        "id_regalo": 7,
+        "nombre": "Robot armable",
+        "descripcion": "Kit original",
+        "categoria_juguete": "electrónica",
+        "puntos_comportamiento_requeridos": 50,
+    },
+)
+def test_post_editar_regalo_rechaza_puntos_invalidos(
+    mock_get_by_id, mock_update, client
+):
+    response = client.post(
+        "/regalos/7/editar",
+        data={
+            "nombre": "Robot avanzado",
+            "descripcion": "Kit actualizado",
+            "categoria_juguete": "electrónica",
+            "puntos_comportamiento_requeridos": "-1",
+        },
+    )
+
+    assert response.status_code == 400
+    assert b'role="alert"' in response.data
+    assert b'value="-1"' in response.data
+    mock_get_by_id.assert_called_once_with(7)
+    mock_update.assert_not_called()
+
+
+@patch("entities.regalo.execute")
+def test_update_regalo_sin_id_lanza_error(mock_execute):
+    regalo = Regalo(
+        nombre="Robot",
+        descripcion="",
+        categoria_juguete="electrónica",
+    )
+
+    with pytest.raises(ValueError, match="id_regalo"):
+        regalo.update()
+
+    mock_execute.assert_not_called()
+
+
+@patch("entities.regalo.execute")
+def test_update_regalo_persiste_campos(mock_execute):
+    regalo = Regalo(
+        id_regalo=7,
+        nombre="Robot actualizado",
+        descripcion="Nueva descripción",
+        categoria_juguete="electrónica",
+        puntos_comportamiento_requeridos=65,
+    )
+
+    regalo.update()
+
+    mock_execute.assert_called_once_with(
+        "UPDATE regalos SET nombre = %s, descripcion = %s, "
+        "categoria_juguete = %s, puntos_comportamiento_requeridos = %s "
+        "WHERE id_regalo = %s",
+        ("Robot actualizado", "Nueva descripción", "electrónica", 65, 7),
+    )
