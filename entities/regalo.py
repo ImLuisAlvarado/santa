@@ -55,6 +55,10 @@ class Regalo:
         )
 
     @staticmethod
+    def delete(id_regalo):
+        execute("DELETE FROM regalos WHERE id_regalo = %s", (id_regalo,))
+
+    @staticmethod
     def get_all():
         return fetch_all("SELECT * FROM regalos ORDER BY nombre")
 

@@ -1,4 +1,5 @@
-from flask import request, redirect, render_template, url_for, abort
+from flask import request, redirect, render_template, url_for, abort, flash
+from mysql.connector import IntegrityError, errorcode
 from entities.regalo import Regalo
 
 def routes_regalos(app):
@@ -6,6 +7,25 @@ def routes_regalos(app):
     def list_regalos():
         regalos = Regalo.get_all()
         return render_template('regalos.html', regalos=regalos)
+
+    @app.route('/regalos/<int:id_regalo>/eliminar', methods=['POST'])
+    def delete_regalo(id_regalo):
+        if not Regalo.get_by_id(id_regalo):
+            abort(404)
+
+        try:
+            Regalo.delete(id_regalo)
+        except IntegrityError as error:
+            if error.errno != errorcode.ER_ROW_IS_REFERENCED_2:
+                raise
+            flash(
+                'No se puede eliminar este regalo porque está incluido en una carta.',
+                'error',
+            )
+        else:
+            flash('Regalo eliminado.', 'success')
+
+        return redirect(url_for('list_regalos'))
 
     @app.route('/regalos/<int:id_regalo>/editar', methods=['GET', 'POST'])
     def edit_regalo(id_regalo):
